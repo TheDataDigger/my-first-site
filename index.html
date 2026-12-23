@@ -1,21 +1,253 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Prashant</title>
   <style>
-    body { font-family: Arial; text-align: center; background: #f4f6fb; }
-    h1 { color: darkblue; }
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      text-align: center;
+      color: #fff;
+      background:
+        radial-gradient(ellipse 60% 70% at 0% 0%, rgba(255, 244, 200, 0.28), transparent),
+        radial-gradient(ellipse 60% 70% at 100% 0%, rgba(255, 244, 200, 0.28), transparent),
+        linear-gradient(#0b1b3f, #1c4a7d);
+    }
+
+    /* ---------- Intro ---------- */
+    header {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    h1 { margin: 0; font-size: clamp(2.2rem, 7vw, 4.5rem); line-height: 1.1; }
+    #message { margin: 16px 0 28px; font-size: 1.25rem; color: #d5e3f7; }
+
+    .buttons { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+    button {
+      padding: 14px 28px;
+      font: inherit;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border: 2px solid #ffd23f;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+    button:hover:not(:disabled) { transform: translateY(-3px); }
+    button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    button:disabled { opacity: 0.6; cursor: default; }
+    #kick { background: #ffd23f; color: #14213d; }
+    #hello { background: transparent; color: #ffd23f; }
+
+    /* ---------- Pitch ---------- */
+    #pitch {
+      position: relative;
+      height: 300px;
+      overflow: hidden;
+    }
+    .grass {
+      position: absolute;
+      inset: 170px 0 0;
+      border-top: 4px solid #fff;
+      background: repeating-linear-gradient(90deg, #2f9e44 0 90px, #2b8f3e 90px 180px);
+    }
+    /* The goal comes after the ball in the page, so the net covers the ball */
+    #goal {
+      position: absolute;
+      right: 4vw;
+      bottom: 60px;
+      width: clamp(120px, 22vw, 220px);
+      height: 200px;
+      transform-origin: bottom;
+    }
+    #ball {
+      position: absolute;
+      left: 5vw;
+      bottom: 64px;
+      width: 56px;
+      height: 56px;
+    }
+    #ball svg { display: block; width: 100%; height: 100%; }
+    .shadow {
+      position: absolute;
+      left: 4px;
+      bottom: -5px;
+      width: 48px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    /* ---------- GOALLLLL! ---------- */
+    #popup {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      background: rgba(5, 12, 30, 0.6);
+      transition: opacity 0.3s, visibility 0.3s;
+      z-index: 10;
+    }
+    #popup.show { visibility: visible; opacity: 1; }
+    #popup span {
+      font-size: clamp(3rem, 15vw, 11rem);
+      font-weight: 900;
+      color: #ffd23f;
+      text-shadow: 0 6px 0 #b3541e, 0 14px 30px rgba(0, 0, 0, 0.6);
+      transform: scale(0.3) rotate(-6deg);
+      transition: transform 0.5s cubic-bezier(0.2, 1.8, 0.4, 1);
+    }
+    #popup.show span { transform: scale(1) rotate(-6deg); }
+
+    .confetti {
+      position: fixed;
+      top: -20px;
+      width: 10px;
+      height: 16px;
+      pointer-events: none;
+      z-index: 11;
+    }
   </style>
 </head>
 <body>
-  <h1>Hello, I am Prashant</h1>
-  <p id="message">I am learning to build with AI.</p>
-  <button onclick="changeText()">Click me</button>
+  <header>
+    <h1>Hello, I am Prashant</h1>
+    <p id="message">I am learning to build with AI.</p>
+    <div class="buttons">
+      <button id="kick" onclick="kickBall()">Kick the ball</button>
+      <button id="hello" onclick="changeText()">Click me</button>
+    </div>
+  </header>
+
+  <div id="pitch" aria-hidden="true">
+    <div class="grass"></div>
+
+    <div id="ball">
+      <div class="shadow"></div>
+      <div id="bounce">
+        <svg id="spin" viewBox="0 0 100 100">
+          <defs><clipPath id="round"><circle cx="50" cy="50" r="47"/></clipPath></defs>
+          <circle cx="50" cy="50" r="47" fill="#fff"/>
+          <g clip-path="url(#round)" fill="#1b1b1b" stroke="#1b1b1b" stroke-width="3">
+            <path d="M50 32 67 44.500 60.500 64.500H39.500L33 44.500Z"/>
+            <path d="M50 32V12M67 44.500 86 38M60.500 64.500 72 81M39.500 64.500 28 81M33 44.500 14 38"/>
+            <path d="M36 0H64L61 9 50 15 39 9ZM100 24V52L90 48 83 38 88 28ZM86 84 62 100 63 86 71 79 82 78ZM14 84 38 100 37 86 29 79 18 78ZM0 24V52L10 48 17 38 12 28Z"/>
+          </g>
+          <circle cx="50" cy="50" r="47" fill="none" stroke="#1b1b1b" stroke-width="3"/>
+        </svg>
+      </div>
+    </div>
+
+    <svg id="goal" viewBox="0 0 220 200" preserveAspectRatio="none">
+      <defs>
+        <pattern id="net" width="16" height="16" patternUnits="userSpaceOnUse">
+          <path d="M0 0 16 16M16 0 0 16" stroke="#fff" stroke-width="1.500" opacity="0.75"/>
+        </pattern>
+      </defs>
+      <rect x="6" y="6" width="208" height="194" fill="url(#net)"/>
+      <path d="M6 200V6H214V200" fill="none" stroke="#fff" stroke-width="10"/>
+    </svg>
+  </div>
+
+  <div id="popup" role="status"><span id="popupText"></span></div>
 
   <script>
+    const el = (id) => document.getElementById(id);
+    const calmMode = window.matchMedia("(prefers-reduced-motion: reduce)");
+
     function changeText() {
-      document.getElementById("message").textContent = "It works!";
+      el("message").textContent = "It works!";
+    }
+
+    function wait(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    async function kickBall() {
+      el("kick").disabled = true;
+      el("pitch").scrollIntoView({ block: "nearest" });
+
+      // Measure how far the ball must travel to reach the middle of the goal
+      const ball = el("ball").getBoundingClientRect();
+      const goal = el("goal").getBoundingClientRect();
+      const distance = goal.left + goal.width / 2 - (ball.left + ball.width / 2);
+      const degrees = (distance / (Math.PI * ball.width)) * 360;
+      const timing = { duration: calmMode.matches ? 1 : 1800, fill: "forwards" };
+
+      const run = el("ball").animate(
+        [{ transform: "translateX(0)" }, { transform: `translateX(${distance}px)` }],
+        { ...timing, easing: "cubic-bezier(0.3, 0.3, 0.6, 1)" }
+      );
+      const spin = el("spin").animate(
+        [{ transform: "rotate(0deg)" }, { transform: `rotate(${degrees}deg)` }],
+        { ...timing, easing: "cubic-bezier(0.3, 0.3, 0.6, 1)" }
+      );
+      // Three bounces, each lower than the last
+      const up = "ease-out", down = "ease-in";
+      el("bounce").animate([
+        { transform: "translateY(0)", offset: 0, easing: up },
+        { transform: "translateY(-130px)", offset: 0.22, easing: down },
+        { transform: "translateY(0)", offset: 0.44, easing: up },
+        { transform: "translateY(-70px)", offset: 0.6, easing: down },
+        { transform: "translateY(0)", offset: 0.76, easing: up },
+        { transform: "translateY(-25px)", offset: 0.88, easing: down },
+        { transform: "translateY(0)", offset: 1 }
+      ], timing.duration);
+
+      await run.finished;
+      celebrate();
+      await wait(3000);
+
+      // Put the ball back, ready for another kick
+      el("popup").classList.remove("show");
+      run.cancel();
+      spin.cancel();
+      await wait(300);
+      el("popupText").textContent = "";
+      el("kick").disabled = false;
+    }
+
+    function celebrate() {
+      el("popupText").textContent = "GOALLLLL";
+      el("popup").classList.add("show");
+      if (calmMode.matches) return;
+
+      // The goal shakes as the ball hits the net
+      el("goal").animate(
+        [{ transform: "none" }, { transform: "skewX(-5deg)" }, { transform: "skewX(3deg)" }, { transform: "none" }],
+        400
+      );
+
+      const colors = ["#ffd23f", "#ff5964", "#35c2ff", "#6bf178", "#ffffff"];
+      for (let i = 0; i < 90; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.background = colors[i % colors.length];
+        document.body.appendChild(piece);
+        piece.animate(
+          [
+            { transform: "none" },
+            { transform: `translate(${Math.random() * 160 - 80}px, 110vh) rotate(${Math.random() * 1080}deg)` }
+          ],
+          { duration: 1600 + Math.random() * 1400, delay: Math.random() * 500, easing: "ease-in", fill: "forwards" }
+        ).onfinish = () => piece.remove();
+      }
     }
   </script>
 </body>
