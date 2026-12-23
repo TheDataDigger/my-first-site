@@ -1,135 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
   <title>Prashant</title>
   <style>
-    :root {
-      color-scheme: light dark;
-      --bg: #e9f0ee;
-      --text: #12312d;
-      --accent: #c8371b;
-      --tile: #1d6a5f;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0d2421;
-        --text: #e4efec;
-        --accent: #ff8062;
-        --tile: #58b3a4;
-      }
-    }
-
-    * { box-sizing: border-box; margin: 0; }
-
-    body {
-      min-height: 100vh;
-      min-height: 100svh;
-      display: flex;
-      flex-direction: column;
-      background: var(--bg);
-      color: var(--text);
-      font-family: "Bahnschrift", "Avenir Next", "Segoe UI", system-ui, sans-serif;
-    }
-
-    h1 {
-      max-width: 15ch;
-      padding: clamp(2rem, 6vw, 5rem) clamp(1.25rem, 6vw, 5rem) 2rem;
-      box-sizing: content-box;
-      font-size: clamp(2.5rem, 7.5vw, 6.5rem);
-      font-weight: 600;
-      line-height: 1.04;
-      letter-spacing: -0.025em;
-      text-wrap: balance;
-      animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    }
-    @media (max-width: 700px) {
-      h1 { max-width: none; box-sizing: border-box; }
-    }
-
-    h1 span { color: var(--accent); }
-
-    /* The tile field fills whatever space is left under the heading */
-    #tiles {
-      display: block;
-      flex: 1 1 0;
-      width: 100%;
-      min-height: 200px;
-    }
-
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(24px); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      h1 { animation: none; }
-    }
+    body { font-family: Arial; text-align: center; background: #f4f6fb; }
+    h1 { color: darkblue; }
   </style>
 </head>
 <body>
-  <h1>Hello, I am <span>Prashant</span> and I build with AI</h1>
-  <canvas id="tiles" aria-hidden="true"></canvas>
+  <h1>Hello, I am Prashant</h1>
+  <p id="message">I am learning to build with AI.</p>
+  <button onclick="changeText()">Click me</button>
 
   <script>
-    // A field of tiles that rolls like a wave and grows near the pointer.
-    const canvas = document.getElementById('tiles');
-    const ctx = canvas.getContext('2d');
-    const still = matchMedia('(prefers-reduced-motion: reduce)');
-    const dark = matchMedia('(prefers-color-scheme: dark)');
-    const GAP = 28;    // distance between tiles
-    const REACH = 150; // how far the pointer's effect spreads
-    let width, height, tileColor, accentColor, frame;
-    let pointer = null;
-    let glow = 0; // eases the pointer effect in and out
-
-    function setup() {
-      const ratio = window.devicePixelRatio || 1;
-      width = canvas.clientWidth;
-      height = canvas.clientHeight;
-      canvas.width = width * ratio;
-      canvas.height = height * ratio;
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const styles = getComputedStyle(document.documentElement);
-      tileColor = styles.getPropertyValue('--tile').trim();
-      accentColor = styles.getPropertyValue('--accent').trim();
-      cancelAnimationFrame(frame);
-      draw(performance.now());
+    function changeText() {
+      document.getElementById("message").textContent = "It works!";
     }
-
-    function draw(now) {
-      const t = still.matches ? 0 : now / 1400;
-      glow += ((pointer && pointer.active ? 1 : 0) - glow) * 0.08;
-      ctx.clearRect(0, 0, width, height);
-
-      for (let y = GAP / 2; y < height; y += GAP) {
-        for (let x = (width % GAP) / 2; x < width + GAP; x += GAP) {
-          const wave = (Math.sin(x / 130 + t) + Math.sin(y / 70 - x / 210 + t * 0.7) + 2) / 4;
-          let near = 0;
-          if (pointer) {
-            const distance = Math.hypot(x - pointer.x, y - pointer.y);
-            near = Math.max(0, 1 - distance / REACH) * glow;
-          }
-          const depth = 0.35 + 0.65 * (y / height); // smaller near the heading
-          const size = Math.min(GAP - 3, 2 + wave * 17 * depth + near * 14);
-          ctx.fillStyle = near > 0.3 ? accentColor : tileColor;
-          ctx.fillRect(x - size / 2, y - size / 2, size, size);
-        }
-      }
-      if (!still.matches) frame = requestAnimationFrame(draw);
-    }
-
-    window.addEventListener('pointermove', (event) => {
-      if (still.matches) return;
-      const box = canvas.getBoundingClientRect();
-      pointer = { x: event.clientX - box.left, y: event.clientY - box.top, active: true };
-    });
-    document.documentElement.addEventListener('pointerleave', () => {
-      if (pointer) pointer.active = false;
-    });
-
-    new ResizeObserver(setup).observe(canvas);
-    dark.addEventListener('change', setup);
-    still.addEventListener('change', setup);
   </script>
 </body>
 </html>
